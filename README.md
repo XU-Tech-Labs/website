@@ -1,36 +1,245 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# XU Tech Labs
 
-## Getting Started
+The website for XU Tech Labs — the parent company — and the brands under it.
 
-First, run the development server:
+## Brand architecture
+
+XU Tech Labs is a holding brand. It owns the site, the domain and the contact
+routes, and it does not sell anything itself. Its brands do:
+
+| Brand | Model | Status | Route |
+| --- | --- | --- | --- |
+| **XU Web Studios** | Commissioned — built for one business | Live | `/web-studios` |
+| **Ventures** | Products — built for many, each separately branded | In development | `/ventures` |
+
+The two are **siblings, not a main act and a sideline**. What separates them is
+the delivery model, not who benefits: one is commissioned by a single business
+and shaped to it, the other is off-the-shelf software for anyone who shares the
+problem. Reach is the entire point of the product model.
+
+> Never describe ventures as software built "for ourselves." They are built for
+> the businesses, organisations and communities that have the problem — most of
+> whom would never commission custom software for it.
+
+The rule the whole site follows: **client work and services live under XU Web
+Studios; products live under their own brands; the company, journal and contact
+routes belong to XU Tech Labs.** Sub-brands are data, not markup — adding the
+next one is an object in `src/lib/site.ts`, not a new set of pages.
+
+The parent home page is deliberately short. It explains the structure and routes
+people to the brand they came for; it does **not** carry one brand's portfolio,
+capability list or testimonials, which is what made it read as a web studio with
+a product sideline.
+
+- `site` — the parent identity that all page metadata resolves to
+- `studio` — XU Web Studios, referenced anywhere work or services are credited
+- `ventures` — the product line; an entry with `named: false` renders as a
+  redacted card rather than inventing a product name
+- `brands` — the lineup shown on the home page and in the footer
+
+Anything unconfirmed lives in `NEEDS_INPUT` at the bottom of `site.ts`, which is
+deliberately not rendered anywhere so it cannot ship by accident. **Read it
+before the first production deploy.**
+
+## Theming
+
+Light is the default and the server-rendered state; dark is an opt-in the
+visitor makes and we remember. It is deliberately not wired to
+`prefers-color-scheme` — light is the brand's default presentation.
+
+- Palettes live in `src/app/globals.css`. The `--c-*` values are the only place
+  a literal colour is written; `@theme` maps them onto the `--color-*` names
+  Tailwind builds utilities from.
+- Token names are role-based so one name describes both palettes: `canvas`,
+  `surface`/`-2`/`-3`, `ink`/`-dim`/`-faint`, `signal`, `line`.
+- `src/lib/theme.ts` holds the storage key, the no-flash head script and
+  `applyTheme`. The script runs render-blocking in `<head>`.
+- `--device-screen` is deliberately theme-independent: it draws physical
+  hardware in the device mockups, and a phone bezel is dark in a lit room too.
+- The WebGL hero reads the live palette off the document rather than keeping
+  its own copy, and swaps via uniforms on a `MutationObserver`.
+
+Both palettes are held above WCAG AA, including the 11px mono labels, which are
+the smallest type on the site.
+
+## Getting started
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Set `NEXT_PUBLIC_SITE_URL` before any production deploy — every canonical, Open
+Graph URL, sitemap entry and JSON-LD `@id` derives from it. See `.env.example`.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Checks
 
-## Learn More
+```bash
+npm run check-a11y
+```
 
-To learn more about Next.js, take a look at the following resources:
+Guards the two ways a motion-heavy site silently breaks: reduced-motion users
+left staring at content that never reveals, and JS-disabled users seeing an
+empty page.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run review
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Screenshots every route at desktop and mobile into `.review/`, and reports
+console and page errors.
 
-## Deploy on Vercel
+> Resolved: the old single-page `/work` intermittently logged React hydration
+> error #418 (4-6 of 6 runs). It predated the theming work — it reproduced with
+> the theme system removed entirely — and went away when the index stopped
+> mounting five `DeviceShowcase` embeds at once. The case study, which mounts
+> one, measures 0 of 6. Worth re-checking if several embeds ever share a page
+> again.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Routes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+/                          XU Tech Labs — parent. Structure and routing only.
+/web-studios               XU Web Studios hub: capabilities, process, pricing
+/web-studios/work          Work index — filterable, batched, static posters
+/web-studios/work/[slug]   Case study — live embed, device switcher, expand
+/ventures                  Products, each separately branded
+/about  /blog  /contact    Parent-level
+```
+
+`/services` → `/web-studios` and `/work` → `/web-studios/work`, both permanent.
+
+There is deliberately **no `/work/:slug` redirect**. Per-project URLs under
+`/work` never existed (the old index used in-page anchors), and such a rule
+would also match `public/work/<slug>-<device>.webp` and redirect the device
+posters away from themselves — which breaks every card on the work grid with a
+400 from the image optimiser. Any redirect added here must not collide with
+`/public`.
+
+## Contact form
+
+Posts to `/api/contact`, a server route that mails the enquiry from our own
+verified domain and sends the enquirer an acknowledgement. Nothing is stored —
+the enquiry becomes an email and is forgotten.
+
+What a request has to get past, in order:
+
+1. body size cap, enforced before parsing
+2. a honeypot field that must arrive empty
+3. a minimum time-on-page (bots submit instantly)
+4. a per-IP rate limit
+5. **full server-side revalidation** — the form's own checks are a courtesy to
+   the visitor, never a control, since anyone can POST straight at the URL
+
+Checks 2 and 3 answer `200 ok` rather than an error. Telling a bot exactly
+which trap caught it is free tuning information, and no human can trip either.
+
+No CAPTCHA: the above stops drive-by spam without a third-party script, a
+privacy cost, or a puzzle for a real customer.
+
+**Failure is loud.** An earlier version faked success after 700ms with no
+request at all, silently losing every enquiry. The form now only shows the
+success state on a `200`, and otherwise shows the error banner with the direct
+email and phone. Do not reintroduce an optimistic success state here.
+
+### Public alias vs private mailbox
+
+Two addresses, deliberately:
+
+| | Value | Where it appears |
+| --- | --- | --- |
+| `site.email` | `hello@xutechlabs.com` | Public — the site, the JSON-LD, and the Reply-To on the enquirer's acknowledgement |
+| `CONTACT_TO_EMAIL` | the personal mailbox | Server config only. Never rendered, never sent to an outsider. |
+
+`hello@` is a Google Workspace alias, so both land in the same inbox. The split
+exists so the personal mailbox stays off every public page and out of any mail
+an enquirer receives, while replies still arrive normally.
+
+The acknowledgement's Reply-To is `site.email`, **not** `CONTACT_TO_EMAIL` —
+that message goes to an outsider, so it must not carry the private address.
+
+### The From address must be a real mailbox
+
+`CONTACT_FROM_EMAIL` is the sender on **both** emails, including the
+acknowledgement the enquirer receives. Many mail clients reply to `From`
+rather than honouring `Reply-To`, so if it points at a mailbox that does not
+exist, those replies bounce with "address not found" — and the bounce notice
+goes nowhere either, because there is no mailbox to receive it.
+
+This is not hypothetical: it shipped as `noreply@xutechlabs.com`, which was
+never created, and the first enquirer who tried to reply hit exactly that.
+
+`src/lib/mailer.ts` now warns once per process if the sender looks like an
+unmonitored mailbox (`noreply@`, `do-not-reply@`, `bounce@`, …). It warns
+rather than refuses, because a team can legitimately run a real, monitored
+`noreply@` and turning a deliverability smell into an outage would be worse.
+
+Both messages still set `Reply-To` as well — the notification to the enquirer,
+so hitting Reply reaches them; the acknowledgement to `CONTACT_TO_EMAIL`.
+
+**Secrets** live in `MAIL_API_KEY`, read only by `src/lib/mailer.ts`, which is
+marked `server-only` — importing it from a client component fails the build
+rather than leaking the key. See `.env.example`.
+
+The rate limiter is an in-memory `Map`, so it is per-instance and resets on
+cold start. That is deliberate and documented in the route: it costs nothing
+and blunts naive floods. If it ever needs to be authoritative, move it to the
+host's WAF or a shared store rather than trying to make the Map durable.
+
+## Not published
+
+The technologies behind the work are **not disclosed anywhere in the site** —
+no stack lists, no framework names in copy, metadata or search. This is a
+business decision, not an oversight. When adding content:
+
+- describe outcomes and capabilities, never implementations
+- do not reintroduce a `stack` field to `projects`; everything in `site.ts`
+  ships to the browser, so "in the data but not rendered" is still published
+- work cards and case studies show **services**, not technologies
+
+Honest limit: a bundled front-end library is still identifiable to anyone who
+reads the JavaScript, and `package.json` reveals the stack if this repo is
+public. What is removed is all deliberate disclosure.
+
+## Deploying
+
+Set in the host's environment before the first deploy:
+
+| Variable | Why it matters |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Canonicals, OG URLs, sitemap and JSON-LD derive from it. While it points at localhost the site serves `noindex`, so getting this wrong means never being indexed. |
+| `MAIL_API_KEY` | Secret. Without it `/api/contact` returns 503 and enquiries are not delivered. |
+| `CONTACT_FROM_EMAIL` | Must be on a domain verified with the provider (SPF + DKIM). |
+| `CONTACT_TO_EMAIL` | Where enquiries land. |
+
+Security headers are set in `next.config.ts`: CSP (with `frame-ancestors
+'none'`, `object-src 'none'`, `base-uri` and `form-action` locked to self),
+HSTS, `nosniff`, `X-Frame-Options`, Referrer-Policy and Permissions-Policy.
+`poweredByHeader` is off. HSTS is production-only on purpose — sending it from
+localhost pins HTTPS for every project on `http://localhost` in that browser.
+
+`frame-src` is derived automatically from the client sites in `projects`, so
+adding a case study cannot silently produce a blank embed.
+
+## Scaling the work
+
+The work index is built for a portfolio that keeps growing. The previous version
+rendered every project in full on one page, each with a live `<iframe>` of the
+client's site — fine at five, impossible at a few hundred.
+
+- The index shows a **static poster** per project (the same capture the device
+  frame uses), lazily loaded. No third-party embeds on the index at all.
+- It **filters** by industry and searches across client, title, summary,
+  services and stack.
+- It renders in **batches of 12**, so initial DOM is bounded regardless of list
+  length.
+- The first batch is **server-rendered**, so the cards and their links are
+  crawlable and work without JavaScript.
+- The **live embed, device switcher and fullscreen expand moved to the case
+  study**, where the visitor has chosen that project and exactly one
+  third-party site is ever running.
+
+Adding a project is one object in `projects` in `src/lib/site.ts`, plus running
+`npm run capture` for its posters. The case study route, the sitemap entry and
+the industry filter all follow automatically.

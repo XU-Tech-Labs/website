@@ -1,26 +1,492 @@
 @import "tailwindcss";
 
+/* ============================================================
+   XU TECH LABS — "Cold Room / Refraction"
+   The house visual system, shared by every brand in the group.
+   Transparency is the stated value, so the system is built on
+   refraction: cold light passing through glass. Reveals are
+   light-slits, surfaces are frosted, the hero is a lens.
+
+   THEMING
+   -------
+   Two palettes, one set of semantic names. The `--c-*` values below
+   are the only place a literal colour is written; `@theme` maps them
+   onto the `--color-*` names Tailwind builds utilities from, so
+   `bg-canvas` and `var(--color-canvas)` both follow the active theme.
+
+   Light is the default: a document whose head script never ran renders
+   light rather than flashing dark.
+
+   Names are role-based, not appearance-based, because one name has to
+   describe both palettes:
+     canvas           page background
+     surface/-2/-3    raised planes
+     ink/-dim/-faint  foreground ramp
+     signal           the single accent
+   ============================================================ */
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --color-canvas: var(--c-canvas);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-surface-3: var(--c-surface-3);
+
+  --color-ink: var(--c-ink);
+  --color-ink-dim: var(--c-ink-dim);
+  --color-ink-faint: var(--c-ink-faint);
+
+  --color-signal: var(--c-signal);
+  --color-signal-deep: var(--c-signal-deep);
+
+  --color-line: var(--c-line);
+  --color-line-strong: var(--c-line-strong);
+
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Expo-out. Everything decelerates like real mass. */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+/* ------------------------------------------------------------
+   LIGHT — the default.
+   Cold, not warm: the same blue-grey family as the dark palette, so
+   switching themes changes the light source, not the brand.
+   ------------------------------------------------------------ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --c-canvas: #f4f7fb;
+  --c-surface: #ffffff;
+  --c-surface-2: #eaf0f8;
+  --c-surface-3: #dde6f2;
+
+  --c-ink: #0a0f16;
+  /* Both muted tones are held above AA on --c-canvas, because the 11px
+     mono labels they carry are the smallest type on the site.
+     ink-dim ~6.9:1, ink-faint ~5.3:1. */
+  --c-ink-dim: #46566b;
+  --c-ink-faint: #56677e;
+
+  /* The pale periwinkle of the dark theme measures ~1.6:1 on white, so
+     light mode takes the deep end of the same hue instead. ~5.7:1. */
+  --c-signal: #2b62a8;
+  --c-signal-deep: #1c4478;
+
+  --c-line: rgba(20, 40, 66, 0.13);
+  --c-line-strong: rgba(20, 40, 66, 0.22);
+
+  /* --- Effects. Every themed gradient, glow and shadow resolves through
+         these rather than hard-coding a colour at the call site. --- */
+  --glow-soft: rgba(43, 98, 168, 0.1);
+  --glow-line: rgba(43, 98, 168, 0.42);
+  --glow-panel: rgba(43, 98, 168, 0.16);
+  --glow-rule: rgba(20, 40, 66, 0.18);
+  --fade-mid: rgba(244, 247, 251, 0.72);
+  --glass-from: rgba(255, 255, 255, 0.92);
+  --glass-to: rgba(255, 255, 255, 0.55);
+  --panel-shadow: 0 18px 40px -28px rgba(20, 40, 66, 0.45);
+  --dialog-from: #ffffff;
+  --dialog-shadow: 0 60px 140px -40px rgba(20, 40, 66, 0.4);
+  --scrim: rgba(244, 247, 251, 0.86);
+  /* Dark grain on a near-white page reads as dirt long before it reads as
+     texture, so light mode takes roughly half the dose. */
+  --grain-opacity: 0.016;
+
+  /* Device chrome is a picture of physical hardware, not a page surface, so
+     it does NOT flip with the theme. A phone bezel is dark in a lit room too.
+     Declared here only, never in the dark block. */
+  --device-screen: #05070a;
+
+  --shell: clamp(1.25rem, 5vw, 5rem);
+  --nav-h: 72px;
+  color-scheme: light;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* ------------------------------------------------------------
+   DARK — the original "Cold Room" system.
+   Never pure black: it smears and kills depth.
+   ------------------------------------------------------------ */
+:root[data-theme="dark"] {
+  --c-canvas: #05070a;
+  --c-surface: #090c12;
+  --c-surface-2: #0f141c;
+  --c-surface-3: #151c27;
+
+  --c-ink: #e8eef6;
+  --c-ink-dim: #a7b6c9;
+  --c-ink-faint: #7d8fa6;
+
+  --c-signal: #8cb8e8;
+  --c-signal-deep: #4c7fc0;
+
+  --c-line: rgba(150, 178, 210, 0.12);
+  --c-line-strong: rgba(150, 178, 210, 0.22);
+
+  --glow-soft: rgba(140, 184, 232, 0.1);
+  --glow-line: rgba(140, 184, 232, 0.55);
+  --glow-panel: rgba(140, 184, 232, 0.28);
+  --glow-rule: rgba(140, 184, 232, 0.62);
+  --fade-mid: rgba(5, 7, 10, 0.72);
+  --glass-from: rgba(232, 238, 246, 0.055);
+  --glass-to: rgba(232, 238, 246, 0.018);
+  --panel-shadow: none;
+  --dialog-from: #0b1017;
+  --dialog-shadow: 0 60px 140px -40px rgba(0, 0, 0, 0.95);
+  --scrim: rgba(5, 7, 10, 0.84);
+  --grain-opacity: 0.035;
+
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-color: var(--color-line);
+}
+
+html {
+  /* Lenis drives scrolling; native smooth would fight it. */
+  scroll-behavior: auto;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+/*
+  Swapping theme is a deliberate change of state, so it cross-fades rather
+  than flipping. Scoped to the three properties that actually carry the
+  palette — a blanket `transition: all` here would fight every hover and
+  reveal on the page.
+
+  `data-theme-ready` is set by the toggle just before it writes the new
+  theme, so the first paint (driven by the head script) is never animated.
+*/
+[data-theme-ready] body,
+[data-theme-ready] .themed {
+  transition:
+    background-color 0.4s var(--ease-out-expo),
+    border-color 0.4s var(--ease-out-expo),
+    color 0.4s var(--ease-out-expo);
+}
+
+/* Lenis needs the html node to not be height-constrained. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+::selection {
+  background: var(--color-signal);
+  color: var(--color-surface);
+}
+
+/* Focus is never removed, only restyled. */
+:focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ============================================================
+   Type
+   ============================================================ */
+
+.font-display {
+  font-family: var(--font-display);
+  font-variation-settings: "wdth" 112;
+  letter-spacing: -0.03em;
+  line-height: 0.92;
+}
+
+/* The hero headline is set wide and quiet — engineered, not shouty. */
+.type-hero {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-variation-settings: "wdth" 118;
+  font-size: clamp(2.75rem, 8.5vw, 8.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+}
+
+.type-h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-variation-settings: "wdth" 110;
+  font-size: clamp(2rem, 4.6vw, 4rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+}
+
+.type-h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.35rem, 2.1vw, 1.9rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
+/* Mono eyebrows carry structure: indices, categories, metadata. */
+.type-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+}
+
+.type-body {
+  font-size: clamp(1.0625rem, 1.2vw, 1.1875rem);
+  line-height: 1.72;
+  color: var(--color-ink-dim);
+  /* Caps the measure even where a parent is wider, so long-form paragraphs
+     never run past a comfortable line length. */
+  max-width: 72ch;
+  text-wrap: pretty;
+}
+
+/* ============================================================
+   Surfaces — frosted glass, hairline-defined
+   ============================================================ */
+
+.glass {
+  background: linear-gradient(180deg, var(--glass-from) 0%, var(--glass-to) 100%);
+  border: 1px solid var(--color-line);
+  box-shadow: var(--panel-shadow);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* A single hairline of accent light along the top edge of a panel. */
+.edge-light {
+  position: relative;
+}
+.edge-light::before {
+  content: "";
+  position: absolute;
+  inset-inline: 12%;
+  top: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--glow-line), transparent);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out-expo);
+  pointer-events: none;
+}
+.edge-light:hover::before,
+.edge-light:focus-within::before {
+  opacity: 1;
+}
+
+/* Very fine cold grain. Kills banding on the large gradients. */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   Fullscreen device preview (native <dialog>)
+   ============================================================ */
+
+.device-dialog {
+  width: min(96vw, 1680px);
+  max-width: 96vw;
+  height: min(94dvh, 1100px);
+  max-height: 94dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--dialog-from), var(--color-canvas));
+  color: var(--color-ink);
+  overflow: hidden;
+  box-shadow: var(--dialog-shadow);
+}
+
+.device-dialog::backdrop {
+  background: var(--scrim);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+}
+
+.rule {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--color-line-strong),
+    var(--color-line),
+    transparent
+  );
+}
+
+/* ============================================================
+   Motion primitives (GSAP sets the final state; CSS holds the initial)
+   ============================================================ */
+
+/* The signature reveal: content arrives through a widening light slit. */
+[data-slit] {
+  clip-path: inset(0 0 100% 0);
+  will-change: clip-path;
+}
+
+[data-fade] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  will-change: transform, opacity;
+}
+
+[data-char] {
+  display: inline-block;
+  will-change: transform;
+}
+
+.line-mask {
+  display: block;
+  overflow: hidden;
+}
+
+/* Underline that draws from the left on hover. */
+.link-draw {
+  position: relative;
+  display: inline-block;
+}
+.link-draw::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.55s var(--ease-out-expo);
+}
+.link-draw:hover::after,
+.link-draw:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* ============================================================
+   Form state motion
+
+   The site's motion language is cold light moving through glass, so the
+   sending indicator is a light-slit sweeping a hairline rather than a
+   generic spinner bar — the same vocabulary as the header's progress rule.
+   ============================================================ */
+
+@keyframes sweep {
+  0% {
+    transform: translateX(-100%) scaleX(0.4);
+  }
+  50% {
+    transform: translateX(0) scaleX(0.7);
+  }
+  100% {
+    transform: translateX(100%) scaleX(0.4);
+  }
+}
+
+/* Indeterminate: we cannot know how long the provider will take, so the bar
+   reports "working", never a fake percentage. */
+.sweep {
+  position: relative;
+  overflow: hidden;
+  height: 1px;
+  background: var(--color-line);
+}
+.sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-signal);
+  transform-origin: center;
+  animation: sweep 1.25s var(--ease-in-out-quint) infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin {
+  animation: spin 0.75s linear infinite;
+  transform-origin: center;
+}
+
+/* The confirmation tick draws itself once, then stays. */
+@keyframes draw-check {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.check-draw {
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+  animation: draw-check 0.65s var(--ease-out-expo) 0.12s forwards;
+}
+
+/* ============================================================
+   Reduced motion — honour it properly, not token-ly.
+   Everything must be readable with zero animation.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-slit] {
+    clip-path: none !important;
+  }
+  [data-fade] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ------------------------------------------------------------
+   Reduced-motion corrections for the form states.
+
+   The blanket rule above collapses every animation to 0.01ms and one
+   iteration, which would leave the sweep parked at its final keyframe —
+   translated fully off its own track, i.e. invisible. These restore a
+   readable static equivalent instead of an empty box.
+   ------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  .sweep::after {
+    animation: none !important;
+    transform: none !important;
+    opacity: 0.55;
+  }
+  .spin {
+    animation: none !important;
+  }
+  .check-draw {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
 }

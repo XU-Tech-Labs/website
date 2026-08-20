@@ -30,8 +30,10 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files — secrets and per-environment config stay out of git,
+# but the template must be committed so a fresh clone knows what to set.
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +41,26 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local visual-review output from scripts/review.mjs and check-a11y.mjs.
+# Regenerated on demand and large; never useful in a diff.
+.review/
+
+# playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# editors / OS
+.idea/
+.vscode/*
+!.vscode/extensions.json
+Thumbs.db
+*.swp
+
+# agent scratch — throwaway probes, not project files
+scripts/_tmp-*
+
+# agent / editor local settings — machine-specific, never shared
+.claude/settings.local.json

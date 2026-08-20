@@ -1,69 +1,135 @@
-import Image from "next/image";
+import Hero from "@/components/home/Hero";
+import Section from "@/components/ui/Section";
+import BrandLineup from "@/components/home/BrandLineup";
+import ActionLink from "@/components/ui/ActionLink";
+import Reveal from "@/components/motion/Reveal";
+import { projects, studio, site } from "@/lib/site";
 
-export default function Home() {
+/**
+ * The parent-brand home page.
+ *
+ * Deliberately short. This is a holding company's front door, and its whole
+ * job is to explain the structure and route people to the brand they actually
+ * came for. It used to carry XU Web Studios' full portfolio, six-capability
+ * list, process and testimonials — which made the parent read as a web studio
+ * that also had some products, rather than a company with two equal sides.
+ * All of that now lives on /web-studios where it belongs.
+ *
+ * What stays here is only what is true of the group: the two delivery models,
+ * the brands, and the record so far.
+ */
+export default function HomePage() {
+  const industries = new Set(projects.map((p) => p.industry)).size;
+  const disciplines = new Set(projects.flatMap((p) => p.services)).size;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <>
+      <Hero />
+
+      <Section label="What we do" title="Two ways to put software in someone's hands.">
+        <div className="grid gap-14 md:grid-cols-[1fr_1fr]">
+          <Reveal>
+            <p className="type-h3 max-w-2xl text-ink">
+              Some problems belong to one business. Some are shared by
+              thousands. Those need different kinds of software, so we build
+              both.
+            </p>
+          </Reveal>
+          <Reveal delay={0.12}>
+            <div className="space-y-6">
+              <p className="type-body">
+                A business with a problem specific to how it operates needs a
+                system shaped around it — commissioned, scoped and built for
+                them. That is {studio.name}.
+              </p>
+              <p className="type-body">
+                A problem that hundreds of businesses share does not need to be
+                solved hundreds of separate times. It needs one product, built
+                properly, that any of them can pick up. That is our ventures —
+                and each one ships under its own brand.
+              </p>
+              <p className="type-body">{site.purpose}</p>
+            </div>
+          </Reveal>
+        </div>
+      </Section>
+
+      <Section
+        label="The brands"
+        title="One company, separate names."
+      >
+        <Reveal>
+          <p className="type-body mb-12 max-w-2xl">
+            {site.name} is the parent. It does not sell anything itself — these
+            do, and they sit at the same level as each other. Neither is a
+            sideline of the other.
           </p>
+        </Reveal>
+        <BrandLineup />
+      </Section>
+
+      <Section
+        label="So far"
+        title="The record, in production."
+        aside={
+          <ActionLink href={studio.workHref} variant="ghost">
+            See the work
+          </ActionLink>
+        }
+      >
+        <Reveal>
+          <p className="type-body mb-12 max-w-2xl">
+            Every number below is derived from systems that are live right now
+            and open to anyone — not a portfolio of concepts. All of it
+            delivered by {studio.name}; the ventures are still being built.
+          </p>
+        </Reveal>
+
+        <Reveal delay={0.1}>
+          <dl className="grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-3">
+            {[
+              [String(projects.length), "Systems live in production"],
+              [String(industries), "Industries served"],
+              [String(disciplines), "Disciplines delivered in-house"],
+            ].map(([value, label]) => (
+              <div key={label} className="bg-surface p-9">
+                <dt className="sr-only">{label}</dt>
+                <dd>
+                  <p className="font-display text-4xl font-medium text-ink">
+                    {value}
+                  </p>
+                  <p className="type-label mt-3">{label}</p>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </Reveal>
+      </Section>
+
+      <Section label="Start here" title="Which half do you need?">
+        <div className="grid gap-10 md:grid-cols-2">
+          <Reveal>
+            <p className="type-body">
+              Need something built around your business? That is a
+              conversation about what the software has to change.
+            </p>
+            <div className="mt-8">
+              <ActionLink href="/contact">Start a project</ActionLink>
+            </div>
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p className="type-body">
+              Waiting on a product instead? The ventures page is where they get
+              announced, and it stays honest about what is not ready yet.
+            </p>
+            <div className="mt-8">
+              <ActionLink href="/ventures" variant="ghost">
+                See the ventures
+              </ActionLink>
+            </div>
+          </Reveal>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </Section>
+    </>
   );
 }
