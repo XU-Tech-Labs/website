@@ -61,7 +61,12 @@ export default function Hero() {
   return (
     <section
       ref={ref}
-      className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden pb-14"
+      // Bottom-aligned, but with the nav's height reserved at the top.
+      // Without that reservation the hero still measures 100svh while its
+      // content is taller — and because the content is justified to the END,
+      // the overflow escapes UPWARDS and slides under the fixed header.
+      // Measured at 390px: the eyebrow sat at y=0, behind a 72px bar.
+      className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden pt-[calc(var(--nav-h)+1.5rem)] pb-14"
       style={{ paddingInline: "var(--shell)" }}
     >
       <RefractionField className="absolute inset-0 -z-10" />
@@ -89,7 +94,13 @@ export default function Hero() {
           className="type-hero max-w-[15ch] text-ink"
         />
 
-        <div className="mt-12 flex flex-col gap-10 lg:flex-row lg:items-end lg:justify-between">
+        {/*
+          xl, not lg. Side-by-side at 1024 left the buttons ~300px, which wrapped
+          "XU Web Studios" onto two lines inside its own pill. The copy keeps the
+          full measure and the CTAs stay stacked beneath it until 1280, where
+          both genuinely fit.
+        */}
+        <div className="mt-12 flex flex-col gap-10 xl:flex-row xl:items-end xl:justify-between">
           <p data-hero-sub className="type-body max-w-xl text-balance">
             {studio.name} builds systems commissioned by a single business.
             Our ventures build products that anyone with the same problem can
@@ -97,7 +108,7 @@ export default function Hero() {
             people a build reaches.
           </p>
 
-          <div data-hero-cta className="flex flex-wrap items-center gap-4">
+          <div data-hero-cta className="flex shrink-0 flex-wrap items-center gap-4">
             <ActionLink href={studio.href}>XU Web Studios</ActionLink>
             <ActionLink href="/ventures" variant="ghost">
               Our ventures

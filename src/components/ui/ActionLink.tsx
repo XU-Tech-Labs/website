@@ -33,7 +33,13 @@ export default function ActionLink({
       )}
       style={{ transitionTimingFunction: "cubic-bezier(0.16,1,0.3,1)" }}
     >
-      <span className="relative block overflow-hidden">
+      {/*
+        The label must not wrap. Beyond looking wrong in a pill, the hover
+        effect slides this line up while an absolutely-positioned duplicate
+        slides in behind it — and `inset-0` only lines the two up while both
+        are a single line. A wrapped label desynchronises them.
+      */}
+      <span className="relative block overflow-hidden whitespace-nowrap">
         <span className="block text-sm font-medium transition-transform duration-[600ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-full">
           {children}
         </span>

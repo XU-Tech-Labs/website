@@ -116,7 +116,16 @@ export default function SiteHeader() {
             />
           </Link>
 
-          <nav className="hidden items-center gap-9 md:flex" aria-label="Primary">
+          {/*
+            lg, not md. Six links plus the lockup and the right-hand cluster
+            need ~1030px before they stop competing; at md the cluster wanted
+            772px inside a 691px bar. The gap opens back up at xl where there
+            is genuinely room for it.
+          */}
+          <nav
+            className="hidden items-center gap-6 lg:flex xl:gap-9"
+            aria-label="Primary"
+          >
             {nav.map((item) => {
               // Prefix matching keeps the parent lit on child routes, but "/"
               // is a prefix of everything so it has to match exactly.
@@ -155,7 +164,7 @@ export default function SiteHeader() {
               onClick={() => setOpen((v) => !v)}
               aria-expanded={open}
               aria-controls="mobile-nav"
-              className="relative z-10 flex h-10 w-10 flex-col items-center justify-center gap-[5px] md:hidden"
+              className="relative z-10 flex h-10 w-10 flex-col items-center justify-center gap-[5px] lg:hidden"
             >
               <span className="sr-only">
                 {open ? "Close menu" : "Open menu"}
@@ -203,7 +212,7 @@ export default function SiteHeader() {
         id="mobile-nav"
         ref={panelRef}
         className={cn(
-          "fixed inset-0 z-40 flex flex-col overflow-y-auto bg-canvas/97 backdrop-blur-2xl transition-opacity duration-500 md:hidden",
+          "fixed inset-0 z-40 flex flex-col overflow-y-auto bg-canvas/97 backdrop-blur-2xl transition-opacity duration-500 lg:hidden",
           open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
         )}
         style={{
