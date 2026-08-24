@@ -41,6 +41,49 @@ Anything unconfirmed lives in `NEEDS_INPUT` at the bottom of `site.ts`, which is
 deliberately not rendered anywhere so it cannot ship by accident. **Read it
 before the first production deploy.**
 
+## The mark
+
+`src/lib/brand.ts` holds the logo geometry and is the **single source of
+truth**. Everything else derives from it:
+
+| Consumer | What it renders |
+| --- | --- |
+| `<Logo>` / `<MarkGlyph>` | header, footer, anywhere in the UI |
+| `src/app/opengraph-image.tsx` | the social card |
+| `scripts/icons.mjs` (`npm run icons`) | favicon, PWA, Apple and Safari icons |
+
+`scripts/icons.mjs` **parses `brand.ts`** rather than keeping its own copy, so
+the rasterised icons cannot drift away from the on-page logo. If that file's
+`MARK_PATHS` array literal changes shape, the script throws — deliberately. A
+loud failure beats a favicon that quietly disagrees with the header.
+
+Changing the logo is therefore: edit the two `d` strings in `brand.ts`, run
+`npm run icons`, rebuild. Nothing else needs touching.
+
+> The current paths are a **vector reconstruction** of the supplied artwork. If
+> the original vector file turns up, swapping those two strings is the whole
+> migration.
+
+### The name always travels with the mark
+
+The lockup is mark **+** wordmark, never the mark alone. A monogram only
+becomes recognisable after someone has already learned the name, so until the
+brand is established the symbol has to carry the words with it — otherwise a
+first-time visitor leaves remembering a shape and not a company. `<Logo>`
+hides only the words below `sm`, where the bar genuinely cannot fit both.
+
+`MarkGlyph` is `aria-hidden` and inherits `currentColor`: it sits beside the
+name in every usage, so announcing it would make screen readers say
+"XU Tech Labs" twice, and inheriting colour means it themes for free.
+
+### Why the icons are a dark tile
+
+The supplied artwork is black on white, but a favicon has to survive both a
+light and a dark browser chrome — black-on-transparent disappears against a
+dark tab strip. The app icons put the mark in frost on the house tile, which
+reads in either. The Safari pinned-tab icon is the flat silhouette, because
+Safari tints that itself.
+
 ## Theming
 
 Light is the default and the server-rendered state; dark is an opt-in the

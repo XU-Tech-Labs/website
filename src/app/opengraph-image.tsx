@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { site } from "@/lib/site";
+import { MARK_PATHS, MARK_VIEWBOX, MARK_WIDTH, MARK_HEIGHT } from "@/lib/brand";
 
 /**
  * Branded Open Graph card, generated at build time.
@@ -44,7 +45,20 @@ export default async function Image() {
           }}
         />
 
-        <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+          {/* The mark travels with the name, never instead of it — a share
+              card is often the first time anyone sees either. */}
+          <svg
+            viewBox={MARK_VIEWBOX}
+            width={(44 * MARK_WIDTH) / MARK_HEIGHT}
+            height={44}
+            fill="#e8eef6"
+          >
+            {MARK_PATHS.map((d) => (
+              <path key={d} d={d} />
+            ))}
+          </svg>
+
           <div style={{ fontSize: 34, fontWeight: 700, letterSpacing: -1 }}>
             {site.shortName}
           </div>

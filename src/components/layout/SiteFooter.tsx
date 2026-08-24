@@ -2,6 +2,7 @@ import Link from "next/link";
 import { nav, site, brands } from "@/lib/site";
 import Reveal from "@/components/motion/Reveal";
 import ActionLink from "@/components/ui/ActionLink";
+import { MarkGlyph } from "@/components/brand/Logo";
 
 /**
  * The footer is where the brand structure gets stated plainly.
@@ -33,7 +34,8 @@ export default function SiteFooter() {
 
         <div className="flex flex-col justify-between gap-12 md:flex-row">
           <div className="max-w-sm">
-            <p className="font-display text-lg font-semibold text-ink">
+            <p className="flex items-center gap-3 font-display text-lg font-semibold text-ink">
+              <MarkGlyph className="h-[1.4em] w-auto shrink-0" />
               {site.name}
             </p>
             <p className="type-body mt-3 text-sm">{site.description}</p>

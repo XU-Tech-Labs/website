@@ -1,3 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <path d="M29 29L71 71M71 29L29 71" stroke="black" stroke-width="13" stroke-linecap="round" fill="none"/>
+  <g transform="translate(15.814 7.000) scale(0.10683)" fill="black">
+    <path d="M0 143 L0 487 A320 320 0 0 0 640 487 L640 143 L513 278 L513 487 A205 205 0 0 1 127 487 L127 278 Z"/><path d="M0 0 L168 0 L548 560 L424 560 L320 405 L216 560 L92 560 L472 0 L640 0 L398 348 L320 232 L242 348 Z"/>
+  </g>
 </svg>

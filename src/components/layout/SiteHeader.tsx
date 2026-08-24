@@ -7,6 +7,7 @@ import { nav, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { gsap, EASE, prefersReducedMotion } from "@/lib/gsap";
 import ThemeToggle from "@/components/theme/ThemeToggle";
+import Logo from "@/components/brand/Logo";
 import { lockScroll, unlockScroll } from "@/lib/lenis";
 
 export default function SiteHeader() {
@@ -105,15 +106,14 @@ export default function SiteHeader() {
           <Link
             href="/"
             onClick={() => setOpen(false)}
-            className="group relative z-10 flex items-baseline gap-2.5"
+            className="group relative z-10 flex items-center"
             aria-label={`${site.name} — home`}
           >
-            <span className="font-display text-xl font-semibold tracking-tight text-ink">
-              {site.shortName}
-            </span>
-            <span className="type-label hidden sm:block transition-colors group-hover:text-signal">
-              {site.wordmark}
-            </span>
+            <Logo
+              responsive
+              markClassName="text-ink group-hover:text-signal"
+              className="[&_.type-label]:group-hover:text-signal"
+            />
           </Link>
 
           <nav className="hidden items-center gap-9 md:flex" aria-label="Primary">

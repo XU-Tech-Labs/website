@@ -20,7 +20,7 @@
  * automatically; the rest are referenced from app/manifest.ts.
  */
 import { chromium } from "playwright";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const VOID = "#05070a";
@@ -28,25 +28,64 @@ const FROST = "#e8eef6";
 const SIGNAL = "#8cb8e8";
 
 /**
- * The mark: two crossing strokes, one frost and one signal, with the frost
- * stroke passing in front. The colour split is the refraction idea the whole
- * site is built on, reduced to something that still reads at 16px — a
- * two-letter monogram would turn to mud at that size.
+ * Read the mark geometry out of src/lib/brand.ts.
+ *
+ * Parsed rather than duplicated, so a change to the logo cannot leave the
+ * rasterised icons showing the previous one. If the shape of that file
+ * changes this throws — which is the point: a loud failure beats a favicon
+ * that silently disagrees with the header.
+ */
+async function loadMark() {
+  const src = await readFile(
+    path.join(process.cwd(), "src", "lib", "brand.ts"),
+    "utf8",
+  );
+  const block = src.match(/MARK_PATHS\s*=\s*\[([\s\S]*?)\];/);
+  if (!block) throw new Error("brand.ts: MARK_PATHS array not found");
+  const paths = [...block[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  if (paths.length !== 2) {
+    throw new Error(`brand.ts: expected 2 mark paths, found ${paths.length}`);
+  }
+  const box = src.match(/MARK_VIEWBOX\s*=\s*"([^"]+)"/);
+  if (!box) throw new Error("brand.ts: MARK_VIEWBOX not found");
+  const [, , w, h] = box[1].split(/\s+/).map(Number);
+  return { paths, w, h };
+}
+
+const MARK = await loadMark();
+
+/**
+ * Place the mark on a 100x100 icon canvas at `coverage` of its height.
+ * Centred optically rather than by bounding box alone — the mark is taller
+ * than it is wide, so height is what governs how big it reads.
+ */
+function placedMark(coverage, fill) {
+  const scale = (100 * coverage) / MARK.h;
+  const x = (100 - MARK.w * scale) / 2;
+  const y = (100 - MARK.h * scale) / 2;
+  return `<g transform="translate(${x.toFixed(3)} ${y.toFixed(3)}) scale(${scale.toFixed(5)})" fill="${fill}">
+    ${MARK.paths.map((d) => `<path d="${d}"/>`).join("")}
+  </g>`;
+}
+
+/**
+ * The icon: the XU mark on the house tile.
+ *
+ * A dark tile with a light mark rather than the black-on-white artwork,
+ * because a favicon has to survive both a light and a dark browser chrome.
+ * Black-on-transparent disappears against a dark tab strip; this reads on
+ * either.
  *
  * @param {object} opts
  * @param {boolean} opts.rounded  rounded square (false = full bleed square)
- * @param {number}  opts.inset    stroke inset, raised for maskable safe zones
+ * @param {number}  opts.coverage fraction of the tile height the mark fills
  * @param {boolean} opts.mono     single-colour silhouette (Safari pinned tab)
  */
-function markSvg({ rounded = true, inset = 0, mono = false } = {}) {
-  // Base geometry on a 100x100 canvas, then push endpoints inward by `inset`.
-  const a = 29 + inset;
-  const b = 71 - inset;
-  const w = 13 - inset * 0.35;
-
+function markSvg({ rounded = true, coverage = 0.62, mono = false } = {}) {
   if (mono) {
+    // Safari tints a flat silhouette itself, so no tile and no colour.
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <path d="M${a} ${a}L${b} ${b}M${b} ${a}L${a} ${b}" stroke="black" stroke-width="${w}" stroke-linecap="round" fill="none"/>
+  ${placedMark(0.86, "black")}
 </svg>`;
   }
 
@@ -66,12 +105,7 @@ function markSvg({ rounded = true, inset = 0, mono = false } = {}) {
   <rect width="100" height="100" rx="${rounded ? 22 : 0}" fill="url(#bg)"/>
   <rect width="100" height="100" rx="${rounded ? 22 : 0}" fill="url(#bloom)"/>
 
-  <!-- signal stroke sits behind -->
-  <path d="M${b} ${a}L${a} ${b}" stroke="${SIGNAL}" stroke-width="${w}" stroke-linecap="round" fill="none"/>
-  <!-- dark separator, so the crossing reads as one passing in front -->
-  <path d="M${a} ${a}L${b} ${b}" stroke="${VOID}" stroke-width="${w + 7}" stroke-linecap="round" fill="none"/>
-  <!-- frost stroke in front -->
-  <path d="M${a} ${a}L${b} ${b}" stroke="${FROST}" stroke-width="${w}" stroke-linecap="round" fill="none"/>
+  ${placedMark(coverage, FROST)}
 </svg>`;
 }
 
@@ -126,7 +160,9 @@ const run = async () => {
 
   const rounded = markSvg({ rounded: true });
   const square = markSvg({ rounded: false });
-  const maskable = markSvg({ rounded: false, inset: 10 });
+  // Android crops adaptive icons to a circle, so the mark sits well inside
+  // the 80% safe zone rather than relying on the tile edges.
+  const maskable = markSvg({ rounded: false, coverage: 0.46 });
 
   // 1. Scalable source
   await writeFile(path.join(appDir, "icon.svg"), rounded);
