@@ -27,6 +27,8 @@ export async function generateMetadata({
   if (!post) return {};
   return pageMetadata({
     title: post.title,
+    // Editorial headlines are long; the brand suffix would only be truncated.
+    absoluteTitle: true,
     description: post.excerpt,
     path: `/blog/${post.slug}`,
     type: "article",
@@ -85,9 +87,9 @@ export default async function PostPage({ params }: PageProps<"/blog/[slug]">) {
                   className="group block h-full p-9 transition-colors duration-700 hover:bg-surface-2"
                 >
                   <span className="type-label !text-signal">{p.category}</span>
-                  <h3 className="type-h3 mt-4 text-ink-dim transition-colors duration-700 group-hover:text-ink">
+                  <h2 className="type-h3 mt-4 text-ink-dim transition-colors duration-700 group-hover:text-ink">
                     {p.title}
-                  </h3>
+                  </h2>
                 </Link>
               </li>
             ))}

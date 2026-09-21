@@ -10,7 +10,8 @@
     "capture": "node scripts/capture.mjs",
     "icons": "node scripts/icons.mjs",
     "review": "node scripts/review.mjs",
-    "check-a11y": "node scripts/check-a11y.mjs"
+    "check-a11y": "node scripts/check-a11y.mjs",
+    "check-embeds": "node scripts/check-embeds.mjs"
   },
   "dependencies": {
     "clsx": "^2.1.1",

@@ -25,10 +25,20 @@ export default function DeviceShowcase({
   slug,
   url,
   client,
+  embeddable = true,
 }: {
   slug: string;
   url: string;
   client: string;
+  /**
+   * False when the client's server refuses to be framed. A refused iframe is
+   * not blank — it is OPAQUE, so it paints over the poster behind it and the
+   * device reads as a dead black screen. When this is false no iframe is
+   * created at all, and the captured posters carry the showcase instead:
+   * the device switcher still works, so the responsive design is still
+   * demonstrated, just statically.
+   */
+  embeddable?: boolean;
 }) {
   const [deviceId, setDeviceId] = useState<DeviceId>(DEFAULT_DEVICE);
   const [near, setNear] = useState(false);
@@ -56,8 +66,9 @@ export default function DeviceShowcase({
   }, [near]);
 
   // While the lightbox is open the card's own embed is redundant — drop it so
-  // only one copy of the client site is ever live.
-  const mounted = near && !expanded;
+  // only one copy of the client site is ever live. Never mounted at all when
+  // the site refuses framing.
+  const mounted = embeddable && near && !expanded;
 
   return (
     <div className="w-full">
@@ -74,6 +85,7 @@ export default function DeviceShowcase({
           <button
             ref={triggerRef}
             type="button"
+            hidden={!embeddable}
             onClick={() => setExpanded(true)}
             className="group flex items-center gap-2.5 rounded-full border border-line px-4 py-2 text-xs font-medium text-ink-dim transition-colors duration-500 hover:border-signal hover:text-ink"
           >
@@ -130,25 +142,45 @@ export default function DeviceShowcase({
 
           <span className="pointer-events-none absolute bottom-4 left-1/2 z-20 -translate-x-1/2 rounded-full border border-line-strong bg-canvas/80 px-4 py-2 opacity-0 backdrop-blur-md transition-opacity duration-500 group-hover:opacity-100">
             <span className="type-label !text-[0.625rem] !text-ink">
-              Click to open fullscreen
+              {embeddable ? "Click to open fullscreen" : "Click to open the site"}
             </span>
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setExpanded(true)}
-          className="absolute inset-0 z-10 cursor-zoom-in rounded-lg"
-        >
-          <span className="sr-only">
-            Open {client} fullscreen live preview
-          </span>
-        </button>
+        {/* Live: opens the fullscreen embed. Not embeddable: there is nothing
+            to expand, so the stage becomes a plain link to the real thing
+            rather than a control that opens an empty frame. */}
+        {embeddable ? (
+          <button
+            type="button"
+            onClick={() => setExpanded(true)}
+            className="absolute inset-0 z-10 cursor-zoom-in rounded-lg"
+          >
+            <span className="sr-only">
+              Open {client} fullscreen live preview
+            </span>
+          </button>
+        ) : (
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="absolute inset-0 z-10 rounded-lg"
+          >
+            <span className="sr-only">
+              Open the live {client} site in a new tab
+            </span>
+          </a>
+        )}
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
         <p className="type-label !text-[0.625rem]">
-          {loaded ? "Live site, running in-frame" : "Loading live site…"}
+          {!embeddable
+            ? `Captured at ${device.hint} — this site does not allow embedding`
+            : loaded
+              ? "Live site, running in-frame"
+              : "Loading live site…"}
         </p>
         <a
           href={url}
@@ -160,6 +192,7 @@ export default function DeviceShowcase({
         </a>
       </div>
 
+      {embeddable && (
       <DeviceLightbox
         open={expanded}
         onClose={() => {
@@ -173,6 +206,7 @@ export default function DeviceShowcase({
         client={client}
         initialDevice={deviceId}
       />
+      )}
     </div>
   );
 }

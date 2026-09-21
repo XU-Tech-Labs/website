@@ -1,7 +1,8 @@
 /**
  * Capture the live client sites at every device viewport.
  *
- * Run: npm run capture
+ * Run: npm run capture              every client
+ *      npm run capture -- <slug>...  just those clients
  *
  * Writes public/work/<slug>-<device>.webp. These are posters: the device
  * showcase paints one instantly, then swaps in a live iframe of the real site
@@ -50,12 +51,32 @@ const stripOverlays = async (page) => {
   });
 };
 
+/**
+ * Optional slug filter.
+ *
+ * When one client redesigns, re-shooting all five re-writes four sets of
+ * posters that nobody asked to change — churn in the diff, and a chance to
+ * pick up an unrelated regression on someone else's live site.
+ */
+const only = process.argv.slice(2).filter((a) => !a.startsWith("-"));
+const targets = only.length
+  ? TARGETS.filter((t) => only.includes(t.slug))
+  : TARGETS;
+
+if (only.length && targets.length !== only.length) {
+  const known = TARGETS.map((t) => t.slug);
+  const missing = only.filter((s) => !known.includes(s));
+  console.error(`unknown slug(s): ${missing.join(", ")}
+known: ${known.join(", ")}`);
+  process.exit(1);
+}
+
 const run = async () => {
   await mkdir(OUT, { recursive: true });
   const browser = await chromium.launch();
   const results = [];
 
-  for (const { slug, url } of TARGETS) {
+  for (const { slug, url } of targets) {
     for (const dev of DEVICE_VIEWPORTS) {
       const ctx = await browser.newContext({
         viewport: { width: dev.width, height: dev.height },

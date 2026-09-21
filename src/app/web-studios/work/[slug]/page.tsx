@@ -34,7 +34,9 @@ export async function generateMetadata({
   if (!project) return {};
 
   return pageMetadata({
-    title: `${project.client} — ${project.title}`,
+    // Client first (that is what people search), then the sector. The
+    // editorial headline is long and lives in the description instead.
+    title: `${project.client} — ${project.industry}`,
     description: project.summary,
     path: `${studio.workHref}/${project.slug}`,
     keywords: [
@@ -96,12 +98,14 @@ export default async function CaseStudyPage({
         </div>
       </PageHero>
 
-      {/* The live site, in a device the visitor picks. */}
-      <Section label="The live site">
+      {/* The live site, in a device the visitor picks — or, where the client
+          refuses framing, the captured posters at the same four viewports. */}
+      <Section label={project.embeddable === false ? "The site" : "The live site"}>
         <DeviceShowcase
           slug={project.slug}
           url={project.href}
           client={project.client}
+          embeddable={project.embeddable !== false}
         />
       </Section>
 

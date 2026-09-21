@@ -26,27 +26,39 @@ export default function HomePage() {
     <>
       <Hero />
 
-      <Section label="What we do" title="Two ways to put software in someone's hands.">
+      {/* The mission leads, before any explanation of structure. A parent
+          brand has to say what it is for before it says what it owns. */}
+      <Section label="Mission">
+        <Reveal variant="slit">
+          <blockquote className="type-h2 max-w-5xl text-ink">
+            &ldquo;{site.mission}&rdquo;
+          </blockquote>
+        </Reveal>
+      </Section>
+
+      <Section label="What we do" title="Two ways technology reaches people.">
         <div className="grid gap-14 md:grid-cols-[1fr_1fr]">
           <Reveal>
             <p className="type-h3 max-w-2xl text-ink">
-              Some problems belong to one business. Some are shared by
-              thousands. Those need different kinds of software, so we build
-              both.
+              Some problems belong to one business. Others are carried by an
+              entire industry. They demand different engineering, so we do
+              both — and hold both to the same standard.
             </p>
           </Reveal>
           <Reveal delay={0.12}>
             <div className="space-y-6">
               <p className="type-body">
-                A business with a problem specific to how it operates needs a
-                system shaped around it — commissioned, scoped and built for
-                them. That is {studio.name}.
+                When a problem is specific to how a business operates, it needs
+                a system engineered around it: its workflows, its constraints,
+                its people. Websites, applications, internal platforms,
+                whatever the business actually runs on. That is {studio.name}.
               </p>
               <p className="type-body">
-                A problem that hundreds of businesses share does not need to be
-                solved hundreds of separate times. It needs one product, built
-                properly, that any of them can pick up. That is our ventures —
-                and each one ships under its own brand.
+                When an entire sector carries the same problem, solving it one
+                company at a time moves one company. It needs a platform built
+                once and built properly, serving every business and every
+                person in that industry. That is our ventures — each launching
+                under its own brand.
               </p>
               <p className="type-body">{site.purpose}</p>
             </div>
@@ -60,9 +72,10 @@ export default function HomePage() {
       >
         <Reveal>
           <p className="type-body mb-12 max-w-2xl">
-            {site.name} is the parent. It does not sell anything itself — these
-            do, and they sit at the same level as each other. Neither is a
-            sideline of the other.
+            {site.name} is the parent. These two arms are what it builds
+            through, and they sit at the same level as each other — neither is
+            a sideline of the other, and both are engineered to the same
+            standard.
           </p>
         </Reveal>
         <BrandLineup />
@@ -79,9 +92,9 @@ export default function HomePage() {
       >
         <Reveal>
           <p className="type-body mb-12 max-w-2xl">
-            Every number below is derived from systems that are live right now
-            and open to anyone — not a portfolio of concepts. All of it
-            delivered by {studio.name}; the ventures are still being built.
+            Every number below comes from systems running in production right
+            now, open for anyone to use — not concepts, not mockups. All of it
+            delivered by {studio.name}. The platforms are in build.
           </p>
         </Reveal>
 
@@ -110,8 +123,8 @@ export default function HomePage() {
         <div className="grid gap-10 md:grid-cols-2">
           <Reveal>
             <p className="type-body">
-              Need something built around your business? That is a
-              conversation about what the software has to change.
+              Need software engineered around your business? That starts with
+              a conversation about what it has to change.
             </p>
             <div className="mt-8">
               <ActionLink href="/contact">Start a project</ActionLink>
@@ -119,8 +132,8 @@ export default function HomePage() {
           </Reveal>
           <Reveal delay={0.1}>
             <p className="type-body">
-              Waiting on a product instead? The ventures page is where they get
-              announced, and it stays honest about what is not ready yet.
+              Watching for a platform instead? The ventures page is where they
+              are announced, and it states plainly what is still in build.
             </p>
             <div className="mt-8">
               <ActionLink href="/ventures" variant="ghost">

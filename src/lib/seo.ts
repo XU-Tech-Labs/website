@@ -19,7 +19,7 @@ import { site, studio, projects, services, posts } from "./site";
 export const DEFAULT_KEYWORDS = [
   "XU Tech Labs",
   "XU Web Studios",
-  "software company",
+  "technology company",
   "software development company Philippines",
   "custom software development",
   "custom web application development",
@@ -28,15 +28,23 @@ export const DEFAULT_KEYWORDS = [
   "custom ERP development",
   "internal business software development",
   "inventory management system development",
-  "restaurant and bar website design",
-  "small business web development",
+  "hospitality website development",
+  "business web development",
   "UI UX design agency",
   "mobile app development company",
-  "business software products",
+  "industry technology platforms",
 ];
 
 type PageMeta = {
   title: string;
+  /**
+   * Skip the " — XU Tech Labs" suffix the layout template appends.
+   *
+   * For an article the headline IS the title, and it is already long; adding
+   * 15 characters of brand only pushes the end of the headline past where
+   * Google truncates. The brand is still on the OG title and in the JSON-LD.
+   */
+  absoluteTitle?: boolean;
   description: string;
   /** Site-relative, e.g. "/web-studios/work". */
   path: string;
@@ -63,6 +71,7 @@ const OG_IMAGE = {
 
 export function pageMetadata({
   title,
+  absoluteTitle = false,
   description,
   path,
   keywords,
@@ -70,7 +79,7 @@ export function pageMetadata({
   publishedTime,
 }: PageMeta): Metadata {
   return {
-    title,
+    title: absoluteTitle ? { absolute: title } : title,
     description,
     keywords: keywords?.length ? keywords : DEFAULT_KEYWORDS,
     alternates: { canonical: path },

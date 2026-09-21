@@ -27,7 +27,7 @@ export const metadata: Metadata = pageMetadata({
   // renders a title with two em-dashes in it.
   title: studio.name,
   description:
-    "XU Web Studios is the commissioned-software brand of XU Tech Labs: web development, interactive 3D product tools, internal platforms and ERPs, UI/UX design, mobile apps and cloud — delivered discovery through deployment by the people who scoped them.",
+    "Websites, web and mobile apps, ERPs, internal platforms and 3D product tools — engineered around your business and delivered by one team. From XU Tech Labs.",
   path: studio.href,
   keywords: [
     "XU Web Studios",
@@ -73,24 +73,29 @@ export default function WebStudiosPage() {
         <div className="grid gap-14 md:grid-cols-[1fr_1fr]">
           <Reveal>
             <p className="type-h3 max-w-2xl text-ink">
-              When a business commissions software from XU, this is the brand
-              it hires.
+              Whatever software your business runs on, this is the team that
+              engineers it.
             </p>
           </Reveal>
           <Reveal delay={0.12}>
             <div className="space-y-6">
               <p className="type-body">
-                XU Web Studios takes commissioned software from the first
-                conversation to the production deploy — web platforms, 3D
-                product tools, internal systems and the interface design
-                around them. Same team throughout, no account managers, no
+                Websites, web and mobile applications, internal platforms,
+                ERPs, real-time 3D product tools and the interface design
+                around all of it — taken from the first conversation to the
+                production deploy by one team. No account managers, no
                 subcontractors you have never spoken to.
               </p>
               <p className="type-body">
-                It sits under {site.name} alongside our product ventures. The
-                two share a team and a standard; they do not share a client
-                list. Nothing you pay us to build gets folded into something
-                we later sell.
+                If your business runs on it, we engineer it to fit: your
+                workflows, your constraints, your people. Not a template bent
+                into shape, and not a product you have to adapt to.
+              </p>
+              <p className="type-body">
+                XU Web Studios sits under {site.name} alongside our technology
+                ventures. The two share a team and a standard; they do not
+                share a client list. Nothing you pay us to build is folded
+                into something we later sell.
               </p>
             </div>
           </Reveal>

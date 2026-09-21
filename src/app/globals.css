@@ -342,13 +342,22 @@ html.lenis body {
    Motion primitives (GSAP sets the final state; CSS holds the initial)
    ============================================================ */
 
-/* The signature reveal: content arrives through a widening light slit. */
-[data-slit] {
+/*
+   The signature reveal: content arrives through a widening light slit.
+
+   Both hidden states are scoped to `html.motion`, which ONLY the head script
+   in lib/motion.ts adds — and which its failsafe removes if the app never
+   confirms it is alive. Unscoped, these two rules are a trapdoor: any failure
+   of the client JS leaves whole sections invisible at full height, so the
+   page reads as a hero followed by enormous blank bands. Never drop the
+   `.motion` prefix here.
+*/
+.motion [data-slit] {
   clip-path: inset(0 0 100% 0);
   will-change: clip-path;
 }
 
-[data-fade] {
+.motion [data-fade] {
   opacity: 0;
   transform: translate3d(0, 24px, 0);
   will-change: transform, opacity;
@@ -459,10 +468,10 @@ html.lenis body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  [data-slit] {
+  .motion [data-slit] {
     clip-path: none !important;
   }
-  [data-fade] {
+  .motion [data-fade] {
     opacity: 1 !important;
     transform: none !important;
   }

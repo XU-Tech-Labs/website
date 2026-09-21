@@ -10,6 +10,7 @@ import SiteHeader from "@/components/layout/SiteHeader";
 import SiteFooter from "@/components/layout/SiteFooter";
 import BackToTop from "@/components/layout/BackToTop";
 import { THEME_INIT_SCRIPT, THEME_COLOR, DEFAULT_THEME } from "@/lib/theme";
+import { MOTION_INIT_SCRIPT } from "@/lib/motion";
 
 /* Display face carries a width axis — hero type is set wide and quiet. */
 const archivo = Archivo({
@@ -123,6 +124,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             before the first pixel, or a dark-mode visitor gets a white flash
             on every navigation that hits the server. */}
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* Arms the reveal animations' hidden state — and, critically, the
+            failsafe that un-hides everything if the app never comes up. */}
+        <script dangerouslySetInnerHTML={{ __html: MOTION_INIT_SCRIPT }} />
       </head>
       <body className="grain min-h-full">
         <a

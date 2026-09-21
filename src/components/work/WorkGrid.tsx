@@ -190,7 +190,7 @@ export default function WorkGrid() {
           className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3"
         >
           {shown.map((p) => (
-            <WorkCard key={p.slug} project={p} />
+            <WorkCard key={p.slug} project={p} headingLevel={2} />
           ))}
         </div>
       )}

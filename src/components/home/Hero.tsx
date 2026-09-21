@@ -83,7 +83,7 @@ export default function Hero() {
 
       <div data-hero-content className="mx-auto w-full max-w-[120rem]">
         <p data-hero-eyebrow className="type-label mb-8">
-          {site.name} — software company, remote, shipping worldwide
+          {site.name} — technology company, shipping worldwide
         </p>
 
         <SplitHeading
@@ -102,10 +102,9 @@ export default function Hero() {
         */}
         <div className="mt-12 flex flex-col gap-10 xl:flex-row xl:items-end xl:justify-between">
           <p data-hero-sub className="type-body max-w-xl text-balance">
-            {studio.name} builds systems commissioned by a single business.
-            Our ventures build products that anyone with the same problem can
-            pick up. Same team, same standard — the difference is how many
-            people a build reaches.
+            {studio.name} engineers custom software around a single business.
+            Our ventures build platforms that serve entire industries. One
+            standard across both — what changes is how far the work reaches.
           </p>
 
           <div data-hero-cta className="flex shrink-0 flex-wrap items-center gap-4">
@@ -120,9 +119,9 @@ export default function Hero() {
 
         <div className="flex flex-wrap gap-x-12 gap-y-3">
           {[
-            "Web Studios — built for one business",
-            "Ventures — built for many",
-            "One team behind both",
+            "Web Studios — engineered for one business",
+            "Ventures — built to move an industry",
+            "One standard behind both",
           ].map((m) => (
             <p key={m} data-hero-meta className="type-label">
               {m}

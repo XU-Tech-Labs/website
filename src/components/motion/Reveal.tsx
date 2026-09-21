@@ -21,8 +21,12 @@ type Props = {
  * The house reveal. Content arrives through a widening light slit — the
  * refraction idea applied to layout rather than pixels.
  *
- * Initial state lives in CSS (`[data-slit]` / `[data-fade]`) so content is
- * never left invisible if JS fails to run.
+ * Initial state lives in CSS (`[data-slit]` / `[data-fade]`) so the reveal is
+ * armed before first paint rather than flashing in and snapping back.
+ *
+ * Those rules are scoped to `html.motion` — see lib/motion.ts. That scoping
+ * is what keeps the hidden state safe: without it, any failure of the client
+ * JS leaves this content invisible permanently, at full height.
  */
 export default function Reveal({
   children,

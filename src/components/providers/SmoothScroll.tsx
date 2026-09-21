@@ -4,7 +4,8 @@ import { useEffect, type ReactNode } from "react";
 import Lenis from "lenis";
 import { usePathname } from "next/navigation";
 import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
-import { setLenis } from "@/lib/lenis";
+import { setLenis, resetScroll } from "@/lib/lenis";
+import { markMotionReady } from "@/lib/motion";
 
 /**
  * Momentum scrolling, driven from GSAP's ticker so Lenis and ScrollTrigger
@@ -15,6 +16,11 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
+    // First thing, before any early return: reaching here proves React
+    // hydrated and our client code is running, so the un-hide failsafe in
+    // lib/motion.ts can stand down and let GSAP own the reveals.
+    markMotionReady();
+
     if (prefersReducedMotion()) return;
 
     const lenis = new Lenis({
@@ -71,7 +77,10 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
   // Route changes must reset scroll position and re-measure every trigger,
   // otherwise triggers keep the previous page's coordinates.
   useEffect(() => {
-    window.scrollTo(0, 0);
+    // A hash target owns where the page lands, so do not fight it. `pathname`
+    // does not change on hash-only navigation, so this only guards the case
+    // of arriving at /page#anchor directly.
+    if (!window.location.hash) resetScroll();
     const id = window.setTimeout(() => ScrollTrigger.refresh(), 80);
     return () => window.clearTimeout(id);
   }, [pathname]);

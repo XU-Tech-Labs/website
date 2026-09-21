@@ -26,16 +26,25 @@ import { SITE_URL } from "./env";
    anything — its brands do, and they sit at the SAME level as each
    other:
 
-     XU Web Studios   commissioned  software built for one business
-     <ventures>       product       software built for many          (building)
+     XU Web Studios   custom     engineered for one business
+     <ventures>       platforms  built to serve an industry      (building)
 
-   The distinction between them is the DELIVERY MODEL, not who
-   benefits. Both exist to put working software in front of people who
-   need it; one is commissioned by a single business and shaped to it,
-   the other is off the shelf and open to anyone with the same problem.
+   The distinction is REACH, not ambition. One is engineered around a
+   single business because the problem is theirs alone; the other is
+   built as a platform because an entire sector shares it. Both are held
+   to the same standard.
+
    Never describe ventures as software we build "for ourselves" — they
-   are built for the businesses, organisations and communities that
-   share the problem, and reach is the entire point of the model.
+   are built for the industries, businesses and people who share the
+   problem, and reach is the entire point of the model.
+
+   TONE: write with authority. This company is not positioned as small,
+   scrappy or selective-by-necessity, and nothing here should hedge,
+   apologise or volunteer a limitation. State what is true, plainly and
+   with confidence. Never claim capability, scale or a track record that
+   cannot be evidenced — confidence is not invention, and a boast that
+   does not survive checking is the fastest way to lose the trust this
+   copy exists to earn.
 
    Every sub-brand is data, never hard-coded markup, so adding the next
    one is an object in this file rather than a new set of pages. The
@@ -50,12 +59,19 @@ export const site = {
   shortName: "XU",
   /** Second half of the wordmark lockup, set beside `shortName`. */
   wordmark: "Tech Labs",
-  tagline: "Software company",
+  tagline: "Technology company",
   description:
-    "A software company that builds two ways: systems commissioned by a single business, and products anyone with the same problem can pick up. Same team, same standard.",
-  /** The reason both models exist. Stated once, rendered on the home page. */
+    "XU Tech Labs builds technology two ways: custom software engineered for a single business, and platforms built to serve entire industries. One standard across both.",
+  /**
+   * The mission. Rendered verbatim on the home page and the About page, so
+   * it reads identically everywhere — a mission that gets paraphrased per
+   * page is not a mission.
+   */
+  mission:
+    "To revolutionise industries through technology, and to put real value in the hands of the businesses and people they serve.",
+  /** Why both models exist. Stated once, rendered on the home page. */
   purpose:
-    "Software is only worth building if someone is better off using it. That is the whole test, and it is why we build both ways — some problems belong to one business, and some are shared by thousands.",
+    "Industries do not move because a single company gets better software. They move when the tools change for everyone in them. That is why we build both ways — engineered around one business when the problem is theirs alone, and built as a platform when the whole sector shares it.",
   /** Never hard-code the domain — see src/lib/env.ts. */
   url: SITE_URL,
   /**
@@ -95,22 +111,23 @@ export const studio = {
   parent: site.name,
   href: "/web-studios",
   workHref: "/web-studios/work",
-  kind: "Commissioned software",
+  kind: "Custom software",
   status: "Live",
-  tagline: "Built for one business",
+  tagline: "Engineered around your business",
   description:
-    "The commissioned side of XU Tech Labs. Web platforms, real-time 3D product tools, internal systems and the design around them — scoped to one business, and built, deployed and maintained by the same people who scoped it.",
+    "The custom-software arm of XU Tech Labs. Websites, web and mobile applications, internal platforms, ERPs and real-time 3D product tools — whatever software a business runs on, engineered to fit it exactly and delivered by the team that scoped it.",
   summary:
-    "Custom systems shaped around how a specific business actually works, for companies that need to move fast without inheriting a mess.",
+    "Websites, applications and internal systems engineered around how a business actually works — delivered end to end, owned outright by the client.",
 } as const;
 
 /* ------------------------------------------------------------------
    Ventures — products, each with its own brand.
 
    These are not internal tools and not side projects. They are
-   off-the-shelf software sold to whoever shares the problem, which is
-   what separates them from commissioned work: a venture is built once
-   and reaches everyone, instead of being rebuilt per client.
+   technology platforms built to serve an entire industry and the
+   people in it, which is what separates them from custom work: a
+   venture is built once and reaches everyone, instead of being rebuilt
+   one client at a time.
 
    Nothing here is named yet. Entries stay deliberately unnamed rather
    than carrying a working title that would leak as if it were the real
@@ -140,13 +157,13 @@ export const ventures: Venture[] = [
     name: "",
     named: false,
     status: "In development",
-    category: "SaaS",
+    category: "Industry platform",
     summary:
-      "Off-the-shelf software for a problem we kept solving one business at a time.",
+      "A platform for a problem we have solved repeatedly, one business at a time, and that an entire sector carries.",
     audience:
-      "Built for the businesses and organisations that hit this problem but were never going to commission custom software for it — the same solution, without the project.",
+      "Built for the businesses, organisations and end users across that industry — including everyone who needs the capability but was never going to commission a bespoke system for it.",
     origin:
-      "Commissioned work surfaces the same gaps repeatedly. Where a gap is general rather than specific to one business, rebuilding it per client helps one company at a time. Building it once as a product helps everyone who has it.",
+      "Custom work shows you an industry from the inside. The same structural gaps appear at company after company, and solving them one engagement at a time moves one business. Built once as a platform, the same work moves the sector.",
   },
 ];
 
@@ -170,11 +187,11 @@ export const brands = [
   {
     slug: "ventures",
     name: "Ventures",
-    kind: "Products",
+    kind: "Technology platforms",
     status: "In development",
-    tagline: "Built for many",
+    tagline: "Built to move an industry",
     summary:
-      "Off-the-shelf products for problems lots of businesses share, so the fix is not limited to whoever can commission one. Each ships under its own brand.",
+      "Technology platforms and systems built to serve entire industries and the people in them — not one client at a time. Each launches under its own brand.",
     href: "/ventures",
     children: [],
   },
@@ -211,6 +228,19 @@ export type Project = {
   timeline: string;
   href: string;
   services: string[];
+  /**
+   * Whether the live site permits being framed.
+   *
+   * Defaults to true. Set false when a client's server sends
+   * `X-Frame-Options: DENY` or CSP `frame-ancestors 'none'` — the browser
+   * then refuses to render the embed, and because the refused frame is
+   * opaque it paints a black rectangle straight over the poster behind it.
+   * The showcase reads this and shows the captured posters instead, which
+   * still demonstrate the responsive design at all four viewports.
+   *
+   * Verify with `npm run check-embeds` rather than by eye.
+   */
+  embeddable?: boolean;
   challenge: string;
   solution: string;
   results: string[];
@@ -467,11 +497,11 @@ export const principles = [
   },
   {
     title: "No handoffs, no middlemen",
-    body: "The people who scope the work build the work. Nothing is translated through an account manager on the way to a developer.",
+    body: "The people who scope the work build the work. You talk directly to the engineers responsible for what ships, start to finish.",
   },
   {
-    title: "End to end, or not at all",
-    body: "Discovery through deployment and the maintenance after it. We do not hand over a design file and call it shipped.",
+    title: "End to end",
+    body: "Discovery, design, build, launch and the maintenance after it — one team accountable for the whole line, from the first conversation to the system running in production.",
   },
 ];
 
@@ -552,4 +582,6 @@ export const NEEDS_INPUT = [
   "Venture 01: confirm the `audience` line — who it is for is the claim that separates a product from commissioned work, so it should be specific rather than 'businesses'.",
   "Venture 01: target ship window, and whether you want a waitlist or notify-me capture on /ventures.",
   "Any further ventures — each is one object in the `ventures` array.",
+  // --- Client sites ---
+  "M&E Construction allows framing from https://xutechlabs.com and www, but NOT from localhost — so its embed is refused during local development and the device shows a black frame while the status line still says 'Live site'. Production is unaffected. To make it work locally too, add http://localhost:3000 to that site's frame-ancestors list. Run `npm run check-embeds` after any change.",
 ];

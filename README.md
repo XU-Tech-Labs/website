@@ -230,6 +230,71 @@ cold start. That is deliberate and documented in the route: it costs nothing
 and blunts naive floods. If it ever needs to be authoritative, move it to the
 host's WAF or a shared store rather than trying to make the Map durable.
 
+### When a client blocks the embed
+
+A client can harden their server at any time without telling us. If they send
+`X-Frame-Options: DENY` or CSP `frame-ancestors 'none'`, the browser refuses
+our iframe — and a refused frame is **opaque**, so it paints straight over the
+poster behind it and the case study shows a dead black rectangle. Nothing
+throws and nothing logs.
+
+Set `embeddable: false` on that project in `site.ts`. The showcase then skips
+the iframe entirely and runs on the captured posters: the device switcher
+still works, so the responsive design is still demonstrated, the status line
+says so plainly, and the stage becomes a link to the live site.
+
+```bash
+npm run check-embeds
+```
+
+probes every client URL, works out whether a browser would let us frame it,
+and fails if any flag disagrees with reality — in either direction, so a
+client who *re-allows* framing gets picked up too.
+
+To restore a live embed, the client site needs to allow this origin:
+
+```
+Content-Security-Policy: frame-ancestors 'self' https://xutechlabs.com
+```
+
+and drop `X-Frame-Options` (it has no allow-list — `ALLOW-FROM` is dead — and
+where both headers are present, browsers that support `frame-ancestors` ignore
+XFO anyway).
+
+## The motion gate
+
+Reveal animations start hidden — `opacity: 0` for fades, a closed `clip-path`
+for slits — and that state must exist before first paint or every section
+flashes in and snaps back.
+
+A hidden-by-default CSS rule is only safe if something is **guaranteed** to
+un-hide it, and nothing is: a chunk that fails to load, an error during
+hydration, or an extension blocking a script leaves those sections invisible
+forever while still occupying their full height. The page then renders as a
+correct-looking hero followed by enormous blank bands, with no error anywhere
+to explain it. Measured on this site: **2123px of invisible content** on the
+home page alone.
+
+So the hidden state is scoped to `html.motion`, added only by the head script
+in `src/lib/motion.ts`:
+
+| Situation | `html.motion` | Result |
+| --- | --- | --- |
+| No JavaScript | never added | everything visible |
+| Reduced motion | never added | everything visible |
+| JS runs, app dies | added, then **stripped after 4s** | everything visible |
+| Normal | added, `data-motion-ready` cancels the failsafe | GSAP drives reveals |
+
+`SmoothScroll` calls `markMotionReady()` as the first line of its effect —
+reaching there proves React hydrated and our client code is running.
+
+**Never drop the `.motion` prefix** from `[data-fade]` / `[data-slit]` in
+`globals.css`. Without it those two rules are a trapdoor.
+
+If the failsafe fires early on a very slow connection the only cost is an
+un-animated reveal: GSAP sets its own `from` state inline when a trigger
+fires, so animations still work if the JS arrives later.
+
 ## Not published
 
 The technologies behind the work are **not disclosed anywhere in the site** —
@@ -284,5 +349,6 @@ client's site — fine at five, impossible at a few hundred.
   third-party site is ever running.
 
 Adding a project is one object in `projects` in `src/lib/site.ts`, plus running
-`npm run capture` for its posters. The case study route, the sitemap entry and
+`npm run capture -- <slug>` for its posters (omit the slug to re-shoot every
+client; pass one to avoid churning the other four). The case study route, the sitemap entry and
 the industry filter all follow automatically.

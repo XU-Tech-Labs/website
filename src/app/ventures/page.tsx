@@ -26,14 +26,14 @@ import { cn, pad } from "@/lib/utils";
 export const metadata: Metadata = pageMetadata({
   title: "Ventures",
   description:
-    "The product side of XU Tech Labs: off-the-shelf software for problems lots of businesses share, so the fix is not limited to whoever can commission one. Each ships under its own brand.",
+    "The platform side of XU Tech Labs: technology built to serve entire industries and the people in them, not one client at a time. Each under its own brand.",
   path: "/ventures",
   keywords: [
     "XU Tech Labs ventures",
-    "SaaS in development",
-    "off the shelf business software",
+    "industry technology platform",
+    "vertical SaaS platform",
+    "technology platform development",
     "software product company",
-    "small business SaaS",
   ],
 });
 
@@ -46,8 +46,8 @@ export default function VenturesPage() {
 
       <PageHero
         label="Ventures — in development"
-        title="Built once. For everyone with the problem."
-        intro="Commissioned software solves one business's problem, for that business. A product solves a shared problem for anyone who has it. Both matter — this is the second one, and each venture ships under its own brand."
+        title="Built once. To move an industry."
+        intro="Custom software solves one business's problem, for that business. A platform solves a problem an entire sector carries, for everyone in it. This is the second one — and each venture launches under its own brand."
         density={20}
         tilt={-9}
       />
@@ -56,29 +56,28 @@ export default function VenturesPage() {
         <div className="grid gap-14 md:grid-cols-[1fr_1fr]">
           <Reveal>
             <p className="type-h3 max-w-2xl text-ink">
-              Most businesses with a problem worth solving will never
-              commission custom software for it. That does not make the
-              problem any smaller.
+              An industry does not change because one company inside it gets
+              better software. It changes when the tools change for everyone.
             </p>
           </Reveal>
           <Reveal delay={0.12}>
             <div className="space-y-6">
               <p className="type-body">
-                Building custom systems for a living means meeting the same gap
-                over and over, at business after business. Solving it one
-                engagement at a time helps whoever is in front of us and nobody
-                else — and only ever the ones with the budget for a project.
+                Engineering custom systems for a living shows you an industry
+                from the inside. The same structural gaps appear at company
+                after company, and closing one of them per engagement moves
+                one company — while the sector carries the problem unchanged.
               </p>
               <p className="type-body">
-                Where the problem is general rather than specific, the honest
-                answer is to build it once, properly, as a product — priced and
-                packaged so that a small business, a non-profit or a team of
-                three can run the same software a commissioned client would
-                have got.
+                Where the problem belongs to the industry rather than to one
+                business, the answer is a platform: built once, built to the
+                same standard as anything we deliver under contract, and made
+                available to every organisation and every person that sector
+                depends on.
               </p>
               <p className="type-body">
-                That is the whole point of this side of the company: the same
-                standard of work, reaching far more of the people who need it.
+                That is what this side of the company is for — the same
+                engineering, aimed at everyone the problem touches.
               </p>
             </div>
           </Reveal>
@@ -172,9 +171,9 @@ export default function VenturesPage() {
       <Section label="Meanwhile" title="Need it built for you instead?">
         <Reveal>
           <p className="type-body mb-10 max-w-2xl">
-            If the problem is specific to how your business runs, a product is
-            the wrong shape for it — that is what {studio.name} is for, and it
-            is shipping now. Both sides of {site.name} are the same team.
+            If the problem is specific to how your business runs, a platform
+            is the wrong shape for it — that is what {studio.name} is for, and
+            it is shipping now. Both sides of {site.name} are the same team.
           </p>
           <ActionLink href={studio.href}>See what we build</ActionLink>
         </Reveal>

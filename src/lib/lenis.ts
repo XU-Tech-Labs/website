@@ -56,3 +56,27 @@ export function scrollIntoView(el: HTMLElement) {
   // behaviour rather than a long glide.
   el.scrollIntoView({ block: "center", behavior: "auto" });
 }
+
+/**
+ * Jump to the top instantly, cancelling any momentum still in flight.
+ *
+ * This is what a route change needs, and `window.scrollTo(0, 0)` is NOT a
+ * substitute: Lenis owns the scroll position, so a native reset is overwritten
+ * on its very next frame as it keeps animating toward the target it had when
+ * the click happened. The visitor lands wherever the previous page's momentum
+ * was heading — mid-article, hero skipped entirely.
+ *
+ * Only reproducible in a production build: dev navigations are slow enough
+ * that the momentum has usually finished before the new route commits.
+ *
+ * `force` so it still works while Lenis is stopped (a modal is open), and
+ * `immediate` so there is no visible glide down from the old position.
+ */
+export function resetScroll() {
+  if (instance) {
+    instance.scrollTo(0, { immediate: true, force: true });
+    return;
+  }
+  // No Lenis: reduced motion, or before the provider has mounted.
+  window.scrollTo(0, 0);
+}

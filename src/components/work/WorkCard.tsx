@@ -19,7 +19,22 @@ import { posterFor } from "@/lib/devices";
 /** Matches the card's rendered width across the grid's breakpoints. */
 const CARD_SIZES = "(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 31vw";
 
-export default function WorkCard({ project: p }: { project: Project }) {
+export default function WorkCard({
+  project: p,
+  /**
+   * Heading level for the client name.
+   *
+   * Cards sit directly under the page <h1> on the work index, so there they
+   * are level 2. On the /web-studios hub they sit under a Section whose
+   * title is already an <h2>, so there they are level 3. Hard-coding either
+   * one leaves a skipped level on the other page.
+   */
+  headingLevel = 3,
+}: {
+  project: Project;
+  headingLevel?: 2 | 3;
+}) {
+  const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <article data-card className="group">
       <Link href={`${studio.workHref}/${p.slug}`} className="block">
@@ -48,9 +63,9 @@ export default function WorkCard({ project: p }: { project: Project }) {
         </div>
 
         <div className="mt-6 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <h3 className="type-h3 text-ink transition-colors duration-700 group-hover:text-signal">
+          <Heading className="type-h3 text-ink transition-colors duration-700 group-hover:text-signal">
             {p.client}
-          </h3>
+          </Heading>
           <span className="type-label">{p.year}</span>
         </div>
 

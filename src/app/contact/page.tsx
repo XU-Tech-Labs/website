@@ -10,7 +10,7 @@ import { site, studio, process as steps } from "@/lib/site";
 export const metadata: Metadata = pageMetadata({
   title: "Contact",
   description:
-    "Tell us what the software has to change about your business. Project enquiries go to XU Web Studios, the services division of XU Tech Labs. Fixed scope, fixed price, reply within one working day.",
+    "Tell us what the software has to change about your business. Fixed scope, fixed price, and a reply within one working day. Enquiries go to XU Web Studios.",
   path: "/contact",
   keywords: [
     "hire web development studio",

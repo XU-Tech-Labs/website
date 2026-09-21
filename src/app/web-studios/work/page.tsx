@@ -18,7 +18,7 @@ import { projects, studio, site } from "@/lib/site";
 export const metadata: Metadata = pageMetadata({
   title: "Client work",
   description:
-    "Live systems built by XU Web Studios for hospitality, distribution, construction and digital services — an ERP, a 3D bathroom configurator and conversion-focused sites. Every one shipped and running.",
+    "Live systems built by XU Web Studios: an ERP, a 3D bathroom configurator and conversion-focused sites for hospitality, distribution and construction.",
   path: studio.workHref,
   keywords: [
     "XU Web Studios portfolio",
@@ -26,7 +26,7 @@ export const metadata: Metadata = pageMetadata({
     "custom ERP case study",
     "3D product configurator case study",
     "restaurant website case study",
-    "small business website examples",
+    "business website case studies",
   ],
 });
 
